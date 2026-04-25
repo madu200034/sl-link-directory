@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SL Social Link Directory</title>
+    
+    <meta name="google-site-verification" content="3iLIDxnTdBBgC7bICPtIwSsdLWT_jFJ_uyDwb7MVRlE" />
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --main-blue: #2481cc; --bg-color: #f0f2f5; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: var(--bg-color); margin: 0; padding: 0; }
+        .banner { background: linear-gradient(45deg, #1d2b64, #f8cdda); color: white; padding: 30px 20px; text-align: center; }
+        
+        .special-btn {
+            display: inline-block; margin-top: 15px; padding: 12px 25px;
+            background-color: #27ae60; color: white; text-decoration: none;
+            border-radius: 50px; font-weight: bold; font-size: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3); border: 2px solid white; cursor: pointer;
+        }
+
+        .nav-scroll { overflow-x: auto; white-space: nowrap; background: white; padding: 10px; position: sticky; top: 0; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; z-index: 100; }
+        .nav-item { display: inline-block; padding: 8px 15px; margin: 5px; background: #eee; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .nav-item.active { background: var(--main-blue); color: white; }
+        
+        .container { max-width: 500px; margin: 10px auto; padding: 10px; }
+        #submitSection { display: none; background: #fff; padding: 20px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); border: 2px solid #27ae60; position: relative; }
+        
+        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+        textarea { height: 100px; resize: vertical; }
+        .btn-add { width: 100%; padding: 12px; background: #27ae60; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        
+        .link-card { background: white; padding: 12px; border-radius: 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .link-info { display: flex; align-items: center; gap: 12px; cursor: pointer; flex-grow: 1; }
+        
+        .channel-img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: #e3f2fd; border: 1px solid #eee; }
+        .link-details div { line-height: 1.2; }
+        .join-btn { background: var(--main-blue); color: white; text-decoration: none; padding: 8px 18px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+        
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); }
+        .modal-content { background: white; margin: 15% auto; padding: 20px; border-radius: 15px; width: 85%; max-width: 400px; text-align: center; position: relative; animation: slideIn 0.3s; }
+        @keyframes slideIn { from {transform: translateY(-20px); opacity: 0;} to {transform: translateY(0); opacity: 1;} }
+        .close-modal { position: absolute; right: 15px; top: 10px; font-size: 24px; cursor: pointer; color: #888; }
+
+        .footer { text-align: center; padding: 30px; color: #666; font-size: 12px; opacity: 0.7; }
+        .close-form { position: absolute; right: 15px; top: 10px; font-size: 24px; cursor: pointer; color: #888; font-weight: bold; }
+        .btn-cancel { width: 100%; padding: 10px; background: #eee; color: #666; border: none; border-radius: 8px; cursor: pointer; margin-top: 8px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="banner">
+    <h1 style="margin:0; font-size: 24px;">SL Social Link Directory</h1>
+    <div class="special-btn" onclick="showSubmitForm()">
+        <i class="fas fa-plus-circle"></i> ඔබේ Link එක ඇතුළත් කරන්න
+    </div>
+</div>
+
+<div class="nav-scroll">
+    <div class="nav-item active" onclick="filterLinks('All', this)">All</div>
+    <div class="nav-item" onclick="filterLinks('Promotion', this)">Promotion</div>
+    <div class="nav-item" onclick="filterLinks('Chat', this)">Chat</div>
+    <div class="nav-item" onclick="filterLinks('18+', this)">18+</div>
+    <div class="nav-item" onclick="filterLinks('News', this)">News</div>
+    <div class="nav-item" onclick="filterLinks('Education', this)">Education</div>
+    <div class="nav-item" onclick="filterLinks('Movies', this)">Movies</div>
+    <div class="nav-item" onclick="filterLinks('Money', this)">Money</div>
+    <div class="nav-item" onclick="filterLinks('Gay', this)">Gay</div>
+    <div class="nav-item" onclick="filterLinks('Other', this)">Other</div>
+</div>
+
+<div class="container">
+    <div id="submitSection">
+        <span class="close-form" onclick="hideSubmitForm()">&times;</span>
+        <h3 style="margin-top:0; color:#27ae60;"><i class="fas fa-edit"></i> විස්තර ඇතුළත් කරන්න</h3>
+        <form id="linkForm">
+            <input type="text" name="name" id="name" placeholder="චැනල් එකේ නම" required>
+            <input type="url" name="url" id="url" placeholder="Telegram Link එක (https://t.me/...)" required>
+            
+            <textarea name="description" id="description" placeholder="මෙම චැනල් එකෙන් කරන්නේ කුමක්ද? (අවම වචන 20ක්)" required></textarea>
+            <p id="wordCount" style="font-size: 11px; color: #e74c3c; margin-top: -5px; font-weight: bold;">වචන ගණන: 0 (තවත් වචන 20ක් අවශ්‍යයි)</p>
+
+            <label>ප්‍රවර්ගය (Category):</label>
+            <select name="category" id="category">
+                <option value="Movies">Movies</option>
+                <option value="Promotion">Promotion</option>
+                <option value="Chat">Chat</option>
+                <option value="18+">18+ Only</option>
+                <option value="Money">Money Earning</option>
+                <option value="News">News</option>
+                <option value="Education">Education</option>
+                <option value="Gay">Gay</option>
+                <option value="Other">Other</option>
+            </select>
+            <button type="submit" class="btn-add" id="submitBtn">දැන් ඇතුළත් කරන්න</button>
+            <button type="button" class="btn-cancel" onclick="hideSubmitForm()">අවලංගු කරන්න (Cancel)</button>
+        </form>
+    </div>
+
+    <div id="loadingStatus" style="text-align:center; padding:20px;">ලින්ක් පූරණය වෙමින් පවතී...</div>
+    <div id="linkContainer"></div>
+
+    <div class="footer">
+        &copy; 2026 SL Link Directory
+    </div>
+</div>
+
+<div id="infoModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <img id="modalImg" src="" class="channel-img" style="width: 80px; height: 80px; margin-bottom: 10px;">
+        <h2 id="modalName" style="margin: 5px 0; color: #333;"></h2>
+        <div style="background: #f9f9f9; padding: 15px; border-radius: 10px; margin: 15px 0;">
+            <p id="modalDesc" style="color: #444; line-height: 1.6; font-size: 14px; text-align: left; margin: 0;"></p>
+        </div>
+        <a id="modalJoin" href="" class="join-btn" style="display: block; margin-top: 10px; padding: 12px;" target="_blank">සම්බන්ධ වන්න (JOIN)</a>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby60UpxEMjfqfU6_4tEsIjm8gROCmDEexc9AnWOfojAN4EtO2NzjgZH9rxbGrQNrl5B/exec';
+    let allLinks = [];
+
+    // වචන ගණන පරීක්ෂා කිරීම
+    document.getElementById('description').addEventListener('input', function() {
+        let words = this.value.trim().split(/\s+/).filter(w => w.length > 0).length;
+        const countDisplay = document.getElementById('wordCount');
+        if (words < 20) {
+            countDisplay.innerText = `වචන ගණන: ${words} (තවත් වචන ${20 - words}ක් අවශ්‍යයි)`;
+            countDisplay.style.color = "#e74c3c";
+        } else {
+            countDisplay.innerText = `වචන ගණන: ${words} (ප්‍රමාණවත්)`;
+            countDisplay.style.color = "#27ae60";
+        }
+    });
+
+    function showSubmitForm() {
+        document.getElementById('submitSection').style.display = 'block';
+        document.getElementById('submitSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function hideSubmitForm() {
+        document.getElementById('submitSection').style.display = 'none';
+        document.getElementById('linkForm').reset();
+        document.getElementById('wordCount').innerText = "වචන ගණන: 0 (තවත් වචන 20ක් අවශ්‍යයි)";
+    }
+
+    function getTelegramImage(url) {
+        if (url && url.includes("t.me/")) {
+            let path = url.split("t.me/")[1];
+            if(!path) return "https://cdn-icons-png.flaticon.com/512/2111/2111646.png";
+            let username = path.split("/")[0].replace('+', '');
+            return `https://t.me/i/userpic/320/${username}.jpg`;
+        }
+        return "https://cdn-icons-png.flaticon.com/512/2111/2111646.png";
+    }
+
+    // දත්ත යැවීම නිවැරදි කර ඇත
+    document.getElementById('linkForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        let descriptionValue = document.getElementById('description').value;
+        let words = descriptionValue.trim().split(/\s+/).filter(w => w.length > 0).length;
+        
+        if (words < 20) {
+            alert("කරුණාකර අවම වශයෙන් වචන 20ක විස්තරයක් ලියන්න.");
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.innerHTML = "ඇතුළත් කරමින්...";
+        btn.disabled = true;
+
+        // FormData භාවිතා කර දත්ත සකස් කිරීම
+        const formData = new FormData(this);
+        formData.append('image', getTelegramImage(document.getElementById('url').value));
+
+        // URLSearchParams ලෙස දත්ත යැවීම (Google Script වඩාත් හොඳින් හඳුනා ගනී)
+        const data = new URLSearchParams(formData);
+
+        fetch(SCRIPT_URL, { 
+            method: 'POST', 
+            body: data,
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+        })
+        .then(res => {
+            alert("ලින්ක් එක සාර්ථකව ඇතුළත් කළා!");
+            hideSubmitForm();
+            location.reload();
+        })
+        .catch(err => {
+            alert("දෝෂයක් සිදු විය. නැවත උත්සාහ කරන්න.");
+            btn.disabled = false;
+            btn.innerHTML = "දැන් ඇතුළත් කරන්න";
+        });
+    });
+
+    async function fetchLinks() {
+        try {
+            const response = await fetch(SCRIPT_URL);
+            const data = await response.json();
+            
+            allLinks = data.map(row => ({
+                name: row.name || "No Name",
+                url: row.url || "#",
+                description: row.description || "විස්තරයක් ලබා දී නොමැත.",
+                category: row.category || "Other",
+                image: row.image || getTelegramImage(row.url)
+            }));
+
+            document.getElementById('loadingStatus').style.display = 'none';
+            displayLinks(allLinks);
+        } catch (error) {
+            document.getElementById('loadingStatus').innerHTML = "දත්ත ලබා ගැනීමට නොහැකි විය.";
+        }
+    }
+
+    function displayLinks(data) {
+        const container = document.getElementById('linkContainer');
+        if(data.length === 0) {
+            container.innerHTML = "<p style='text-align:center; color:#888;'>දත්ත කිසිවක් නැත.</p>";
+            return;
+        }
+        container.innerHTML = data.map((link, index) => {
+            return `
+                <div class="link-card">
+                    <div class="link-info" onclick="showInfo(${index})">
+                        <img src="${link.image}" class="channel-img" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2111/2111646.png'">
+                        <div class="link-details">
+                            <div style="font-weight:bold; color:#333; font-size:15px;">${link.name}</div>
+                            <div style="font-size:10px; color:#888; text-transform:uppercase;">${link.category}</div>
+                        </div>
+                    </div>
+                    <a href="${link.url}" class="join-btn" target="_blank">JOIN</a>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function showInfo(index) {
+        let item = allLinks[index];
+        document.getElementById('modalName').innerText = item.name;
+        document.getElementById('modalDesc').innerText = item.description;
+        document.getElementById('modalImg').src = item.image;
+        document.getElementById('modalJoin').href = item.url;
+        document.getElementById('infoModal').style.display = 'block';
+    }
+
+    function closeModal() { document.getElementById('infoModal').style.display = 'none'; }
+
+    function filterLinks(category, element) {
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        element.classList.add('active');
+        const filtered = category === 'All' ? allLinks : allLinks.filter(l => l.category === category);
+        displayLinks(filtered);
+    }
+
+    window.onclick = function(event) {
+        if (event.target == document.getElementById('infoModal')) closeModal();
+    }
+
+    window.onload = fetchLinks;
+</script>
+
+</body>
+</html>
